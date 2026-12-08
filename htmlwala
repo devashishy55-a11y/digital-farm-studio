@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Digital Farm Studio - Bilaspur</title>
+    <!-- Leaflet CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        body { margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        #map { position: absolute; top: 0; bottom: 0; width: 100%; }
+        #info-panel {
+            position: absolute; top: 10px; right: 10px; z-index: 1000;
+            background: white; padding: 15px; border-radius: 8px; 
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3); width: 250px;
+        }
+        h2 { margin: 0 0 10px 0; color: #2c3e50; }
+    </style>
+</head>
+<body>
+
+    <div id="info-panel">
+        <h2>Digital Farm Studio</h2>
+        <p><strong>Region:</strong> Bilaspur</p>
+        <p><strong>Status:</strong> <span id="status">Click a farm to select</span></p>
+    </div>
+
+    <div id="map"></div>
+
+    <!-- Leaflet JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // 1. Initialize Map centered on Bilaspur
+        var map = L.map('map').setView([22.08, 82.15], 14);
+
+        // 2. Add REAL Google Satellite Tiles
+        L.tileLayer('https://mt1.google.com/vt/lyrs=s&x={x}&y={y}&z={z}', {
+            attribution: '© Google',
+            maxZoom: 20
+        }).addTo(map);
+
+        // 3. Load the Farms from Python
+        var selectedFarm = null;
+
+        fetch('farms.geojson')
+            .then(response => response.json())
+            .then(data => {
+                var geojsonLayer = L.geoJSON(data, {
+                    style: function (feature) {
+                        return {
+                            color: "#2ecc71",     // Green border
+                            weight: 2,
+                            fillColor: "#27ae60", // Green fill
+                            fillOpacity: 0.3
+                        };
+                    },
+                    onEachFeature: function (feature, layer) {
+                        // Click event to select farm
+                        layer.on('click', function (e) {
+                            // Reset previous selection
+                            if (selectedFarm) {
+                                geojsonLayer.resetStyle(selectedFarm);
+                            }
+                            
+                            // Highlight new selection
+                            layer.setStyle({
+                                color: "#e74c3c",     // Red border
+                                fillColor: "#c0392b", // Red fill
+                                fillOpacity: 0.6,
+                                weight: 4
+                            });
+                            selectedFarm = layer;
+                            
+                            // Update UI Panel
+                            document.getElementById('status').innerText = feature.properties.farm_id;
+                            
+                            // Prevent map zoom/pan when clicking farm
+                            L.DomEvent.stopPropagation(e);
+                        });
+                    }
+                }).addTo(map);
+            })
+            .catch(err => console.error("Error loading farms:", err));
+    </script>
+</body>
+</html>
