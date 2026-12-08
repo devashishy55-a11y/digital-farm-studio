@@ -1,0 +1,35 @@
+1. Field & Soil Inputs
+
+    Soil pH & EC (salinity): Controls nutrient availability and root tolerance.
+
+    Available NPK (and OC/micronutrients if available): Sets baseline fertility and fertilizer need.
+
+    Soil texture & drainage: Sandy, loamy, clay/black, or red soil; water holding vs. waterlogging risk.
+
+    Previous 1–2 crops: Prevents same-family repeat issues and accounts for legume nitrogen or residue carryover.
+
+2. Environment & Water Inputs
+
+    Season & sowing window: Target planting date and crop duration (days).
+
+    Temperature range (min/max/GDD): Germination, flowering, and heat/frost limits.
+
+    Rainfall & irrigation supply: Expected rain (mm) + available irrigation/water reliability.
+
+    Humidity & solar radiation (optional): Useful for fungal disease risk and yield potential.
+
+3. Crop Dataset (What You Match Against)
+
+Each crop row needs:
+
+    Season & duration (days)
+
+    Acceptable soil pH, EC, and soil texture
+
+    Water requirement (mm) and temperature range (°C)
+
+    Crop family (for rotation rules)
+
+    Avg yield, cultivation cost, and expected market price (for profit/risk ranking)
+
+
