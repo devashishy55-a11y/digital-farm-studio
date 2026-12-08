@@ -1,0 +1,62 @@
+import numpy as np
+import geopandas as gpd
+from shapely.geometry import Polygon, box, LineString
+import os
+
+print("Starting Digital Farm Studio Data Generator for Bilaspur...")
+
+# 1. Define Bilaspur Bounding Box (Approximate coordinates)
+# minx (west), miny (south), maxx (east), maxy (north)
+bbox = (82.10, 22.04, 82.20, 22.12) 
+
+# 2. Create a simulated "Arpa River" polygon to avoid
+# (In a real scenario, you would load a GeoJSON of the actual river here)
+river_line = LineString([(82.10, 22.04), (82.20, 22.12)]) 
+river_poly = river_line.buffer(0.0015) # Buffer makes it ~150 meters wide
+
+# 3. Generate 400 random, non-overlapping farms
+target_farms = 400
+farms = []
+farm_size_degrees = 0.0006 # Approx 60x60 meters per farm
+max_attempts = 15000
+
+print(f"Generating {target_farms} farms...")
+for attempt in range(max_attempts):
+    if len(farms) >= target_farms:
+        break
+    
+    # Random center point within Bilaspur bbox
+    x = np.random.uniform(bbox[0], bbox[2])
+    y = np.random.uniform(bbox[1], bbox[3])
+    
+    # Create a rectangular farm polygon
+    half_w = farm_size_degrees / 2
+    half_h = farm_size_degrees / 2
+    farm_poly = box(x - half_w, y - half_h, x + half_w, y + half_h)
+    
+    # CONSTRAINT 1: Must not be on the river
+    if farm_poly.intersects(river_poly):
+        continue
+        
+    # CONSTRAINT 2: Must not overlap with existing farms
+    overlap = False
+    for existing_farm in farms:
+        if farm_poly.intersects(existing_farm):
+            overlap = True
+            break
+            
+    if not overlap:
+        farms.append(farm_poly)
+
+print(f"Successfully generated {len(farms)} farms.")
+
+# 4. Save to GeoJSON (The bridge between Python and your Frontend)
+gdf = gpd.GeoDataFrame({
+    'farm_id': [f"Farm_{i+1}" for i in range(len(farms))],
+    'geometry': farms
+}, crs="EPSG:4326") # EPSG:4326 is the standard GPS coordinate system
+
+# Save to the same folder
+output_file = "farms.geojson"
+gdf.to_file(output_file, driver="GeoJSON")
+print(f"Data saved to {os.path.abspath(output_file)}. Ready for the frontend!")
